@@ -1,11 +1,16 @@
 import os
 import random
+import re
 
 
 class TextGenerator:
     def getRandomLineFromTxt(self, filename):
-        return random.choice(list(open(os.path.join(os.path.dirname(
-            __file__), 'text/%s.txt' % filename), encoding="utf-8"))).rstrip().title()
+        path = os.path.join(os.path.dirname(__file__), 'text/%s.txt' % filename)
+        with open(path, encoding="utf-8") as source:
+            line = random.choice(list(source)).rstrip()
+        # Keep internal apostrophes within a word, but title-case quoted words.
+        return re.sub(r"[^\W\d_]+(?:['’][^\W\d_]+)*",
+                      lambda word: word.group().capitalize(), line)
 
     def getAdjective(self):
         return self.getRandomLineFromTxt('adjectives')
